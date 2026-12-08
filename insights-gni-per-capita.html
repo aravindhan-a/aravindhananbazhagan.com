@@ -184,7 +184,7 @@ footer.foot ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;ga
 .gni-legend .cnt{color:var(--muted);font-variant-numeric:tabular-nums}
 .gni-mapwrap{position:relative}
 #gnimap{min-height:200px}
-#gnimap svg{display:block;width:100%;height:auto;touch-action:none;cursor:grab}
+#gnimap svg{display:block;width:100%;height:auto;cursor:grab}
 #gnimap .sphere{fill:var(--bg);stroke:var(--line)}
 #gnimap .grat{fill:none;stroke:var(--line);stroke-width:.5}
 .gni-zoom{position:absolute;left:14px;bottom:14px;display:flex;background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.08)}
@@ -206,7 +206,23 @@ footer.foot ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;ga
 .ctable tbody tr{cursor:pointer}
 .ctable tbody tr:hover,.ctable tbody tr.on{background:var(--chip)}
 .ctable .sw{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;vertical-align:middle}
-@media (max-width:560px){.ctable .hide-sm{display:none}}
+.ctable .cty{display:flex;align-items:baseline;gap:8px}
+.ctable .cty .sw{flex:none;margin:0;transform:translateY(-1px)}
+.gni-touch{display:none}
+@media (max-width:560px){
+  .ctable .hide-sm{display:none}
+  .ctable{font-size:15px}
+  .ctable td,.ctable th{padding:8px 7px}
+  .ctable td:first-child,.ctable th:first-child{padding-left:10px}
+  .ctable td:last-child,.ctable th:last-child{padding-right:10px}
+  .gni-zoom{display:none}
+  .gni-touch{display:inline}
+  .gni-legend{padding:12px 14px;font-size:13.5px;gap:4px 14px}
+  .gni-info{padding:12px 10px;gap:6px}
+  .gni-info .v{font-size:15px}
+  .gni-ctrl{padding:12px 14px 16px}
+  .gni-card{margin-left:-6px;margin-right:-6px}
+}
 .facts{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));margin-top:18px}
 .facts .card b{display:block;font-family:var(--f-display);font-size:34px;line-height:1.1;font-variant-numeric:tabular-nums}
 .facts .card span{color:var(--muted);font-size:14.5px}
@@ -237,13 +253,13 @@ footer.foot ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;ga
       <div><label for="gni-tier">Income bracket</label><select id="gni-tier"></select></div>
     </div>
   </div>
-  <p class="gni-note">Shapes are deliberately simplified and approximate; very small states are shown as dots. This illustration does not depict official boundaries and implies no position on the legal status of any country, territory or area, or on the delimitation of its frontiers. Grey: territories not among the 193 countries.</p>
+  <p class="gni-note"><span class="gni-touch">Use two fingers to zoom the map. </span>Shapes are deliberately simplified and approximate; very small states are shown as dots. This illustration does not depict official boundaries and implies no position on the legal status of any country, territory or area, or on the delimitation of its frontiers. Grey: territories not among the 193 countries.</p>
 </div></section>
 <section class="block" id="countries"><div class="wrap">
   <h2>All 193 countries</h2>
   <p class="muted" style="margin:0 0 14px">Ranked by GNI per capita. The search and income bracket above also filter this list; select a row to find it on the map.</p>
   <div class="ctable-wrap"><table class="ctable">
-    <thead><tr><th class="num">Rank</th><th>Country</th><th>Income tier</th><th class="num">GNI per capita (US$)</th><th class="num">Year</th></tr></thead>
+    <thead><tr><th class="num">Rank</th><th>Country</th><th class="hide-sm">Income tier</th><th class="num">GNI per capita<span class="hide-sm"> (US$)</span></th><th class="num hide-sm">Year</th></tr></thead>
     <tbody id="gni-rows"></tbody>
   </table></div>
   <p class="muted" style="font-size:14.5px;margin-top:14px">Source: World Bank, GNI per capita, Atlas method, current US dollars (indicator NY.GNP.PCAP.CD, updated 11 November 2026), latest year available, and World Bank income groups. The 193 countries are the UN Member States. Liechtenstein, Monaco and four others have no recent figure, so they have no rank. Map shapes are generalized from Natural Earth public domain data.</p>
@@ -289,8 +305,8 @@ footer.foot ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;ga
     document.getElementById('gni-zin').addEventListener('click',function(){zoomBy&&zoomBy(1.6)});
     document.getElementById('gni-zout').addEventListener('click',function(){zoomBy&&zoomBy(1/1.6)});
     function draw(){
-      var W=Math.max(280,el.clientWidth||800),H=Math.round(W*0.52);el.replaceChildren();
-      var proj=d3.geoNaturalEarth1().fitExtent([[6,6],[W-6,H-6]],{type:'Sphere'}),path=d3.geoPath(proj);
+      var W=Math.max(260,el.clientWidth||800),narrow=W<560,H=Math.round(W*(narrow?0.6:0.52));el.replaceChildren();
+      var proj=narrow?d3.geoNaturalEarth1().fitExtent([[2,4],[W-2,H-4]],{type:'FeatureCollection',features:world.features.filter(function(f){return f.geometry.type!=='Point'})}):d3.geoNaturalEarth1().fitExtent([[6,6],[W-6,H-6]],{type:'Sphere'}),path=d3.geoPath(proj);
       var svg=d3.select(el).append('svg').attr('viewBox','0 0 '+W+' '+H);
       var g0=svg.append('g');
       g0.append('path').datum({type:'Sphere'}).attr('class','sphere').attr('d',path);
@@ -310,8 +326,9 @@ footer.foot ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;ga
       var s=current().iso3;
       g0.selectAll('path.s').data(shapes.filter(function(f){return f.properties.iso3===s})).join('path').attr('class','s').attr('d',path).style('fill','none').style('stroke','var(--ink)').style('stroke-width',2).attr('vector-effect','non-scaling-stroke').style('pointer-events','none');
       dg.selectAll('circle.s').data(dots.filter(function(f){return f.properties.iso3===s})).join('circle').attr('class','s').attr('cx',function(f){return proj(f.geometry.coordinates)[0]}).attr('cy',function(f){return proj(f.geometry.coordinates)[1]}).attr('r',r0+2).style('fill','none').style('stroke','var(--ink)').style('stroke-width',2).attr('vector-effect','non-scaling-stroke').style('pointer-events','none');
-      var zoom=d3.zoom().scaleExtent([1,8]).translateExtent([[0,0],[W,H]]).on('zoom',function(ev){g0.attr('transform',ev.transform);dg.selectAll('circle').attr('r',function(){return (d3.select(this).classed('s')?r0+2:r0)/ev.transform.k});state.zt=ev.transform});
+      var zoom=d3.zoom().filter(function(ev){if(ev.type==='wheel')return ev.ctrlKey||ev.metaKey;if(ev.touches)return ev.touches.length>1;return !ev.button}).scaleExtent([1,8]).translateExtent([[0,0],[W,H]]).on('zoom',function(ev){g0.attr('transform',ev.transform);dg.selectAll('circle').attr('r',function(){return (d3.select(this).classed('s')?r0+2:r0)/ev.transform.k});state.zt=ev.transform});
       svg.call(zoom);
+      svg.style('touch-action','pan-x pan-y');
       if(state.zt&&state.zw===W)svg.call(zoom.transform,state.zt);
       state.zw=W;
       zoomBy=function(k){svg.transition().duration(250).call(zoom.scaleBy,k)};
@@ -324,10 +341,10 @@ footer.foot ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;ga
       rows.filter(function(r){return (!state.tier||r.tier===state.tier)&&(!q||r.country.toLowerCase().indexOf(q)>=0)}).forEach(function(r){
         var tr=tb.insertRow();if(r.iso3===cur)tr.className='on';
         var c=tr.insertCell();c.className='num';c.textContent=r.rank==null?'—':r.rank;
-        c=tr.insertCell();var sw=document.createElement('span');sw.className='sw';sw.style.background=tierColor(r.tier);c.append(sw,document.createTextNode(r.country));
-        c=tr.insertCell();c.textContent=(TIERS.find(function(t){return t[0]===r.tier})||[0,r.tier])[1];
+        c=tr.insertCell();var cw=document.createElement('span');cw.className='cty';var sw=document.createElement('span');sw.className='sw';sw.style.background=tierColor(r.tier);var nm=document.createElement('span');nm.textContent=r.country;cw.append(sw,nm);c.appendChild(cw);
+        c=tr.insertCell();c.className='hide-sm';c.textContent=(TIERS.find(function(t){return t[0]===r.tier})||[0,r.tier])[1];
         c=tr.insertCell();c.className='num';c.textContent=r.gni==null?'—':fmt(r.gni);
-        c=tr.insertCell();c.className='num';c.textContent=r.year||'—';
+        c=tr.insertCell();c.className='num hide-sm';c.textContent=r.year||'—';
         tr.addEventListener('click',function(){select(r.iso3);document.getElementById('gnimap').scrollIntoView({behavior:'smooth',block:'center'})});
       });
       if(!tb.rows.length){var tr=tb.insertRow(),c=tr.insertCell();c.colSpan=5;c.textContent='No countries match.'}
