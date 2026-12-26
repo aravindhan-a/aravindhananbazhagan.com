@@ -133,7 +133,17 @@ footer.foot ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;ga
 .mo.cur{border-color:var(--accent)}
 .ev{display:block;font-size:13.5px;line-height:1.35;padding:5px 8px;border-radius:6px;margin-top:4px;background:var(--chip)}
 .ev small{display:block;opacity:.75;font-size:12px;margin-top:2px}
-.ev.up,.ev.now{background:var(--teal);color:var(--bg)}
+.ev{border-left:4px solid var(--k);background:color-mix(in srgb,var(--k) 14%,var(--surface))}
+.ev.att,.lg .att{--k:var(--visited)}
+.ev.spk,.lg .spk{--k:var(--accent)}
+.ev.srv,.lg .srv{--k:var(--gold)}
+.ev.up,.ev.now{outline:1.5px dashed var(--k);outline-offset:-1.5px}
+.lg{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0 0 14px;padding:0;list-style:none;font-size:14px;color:var(--muted)}
+.lg li{display:flex;align-items:center;gap:7px}
+.lg i{width:12px;height:12px;border-radius:3px;background:var(--k);display:inline-block}
+:root{--gold:#a8710f}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--gold:#e3b04b}}
+:root[data-theme="dark"]{--gold:#e3b04b}
 .contact{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:20px 22px;max-width:66ch}
 .contact p{margin:0}
 </style>
@@ -175,11 +185,11 @@ footer.foot ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;ga
 <li data-s="2026-01-01" data-e="2026-01-31"><span class="yr">January</span><div><h3>IEEE Rising Stars Conference <span class="chip st"></span></h3><p>Las Vegas, Nevada · <span class="role" data-f="Attending" data-p="Attended">Attended</span></p></div></li>
 </ol></section>
   </div>
-  <div id="grid" hidden></div>
+  <div id="grid" hidden><ul class="lg" aria-label="Colour key"><li><i class="att"></i>Attended</li><li><i class="spk"></i>Spoke, led or moderated</li><li><i class="srv"></i>Volunteered, represented or supported</li></ul><div id="gridin"></div></div>
 </div></section>
 <script>
 {
-const EV=[{"s": "2027-02-27", "e": "2027-02-28", "l": "Feb 27 to 28", "t": "India Conference at Harvard", "p": "Boston, Massachusetts"}, {"s": "2026-12-15", "e": "2027-01-17", "l": "Dec 15, 2026 to Jan 17, 2027", "t": "Volunteering at the Isha Institute of Inner-sciences (III)", "p": "McMinnville, Tennessee"}, {"s": "2026-12-02", "e": "2026-12-02", "l": "Dec 2", "t": "Annalena Baerbock on the future of the UN", "p": "Georgetown University, Washington, D.C."}, {"s": "2026-11-30", "e": "2026-11-30", "l": "Nov 30", "t": "Second year student panel, PPM Seminar", "p": "CMU Heinz College (on Zoom from Washington, D.C.)"}, {"s": "2026-11-19", "e": "2026-11-21", "l": "Nov 19 to 21", "t": "GRiSTS 2026, the Graduate Research in STS conference", "p": "Harvard Kennedy School, Cambridge, Massachusetts"}, {"s": "2026-11-09", "e": "2026-11-09", "l": "Nov 9", "t": "Tool or Tyrant: Can AI be Controlled?", "p": "Washington, D.C."}, {"s": "2026-11-05", "e": "2026-11-08", "l": "Nov 5 to 8", "t": "IEEE-HKN Student Leadership Conference", "p": "Grapevine, Texas"}, {"s": "2026-10-21", "e": "2026-10-21", "l": "Oct 21", "t": "Unlocking S&T Insights, a CSET event", "p": "Georgetown McCourt School of Public Policy, Washington, D.C."}, {"s": "2026-10-16", "e": "2026-10-17", "l": "Oct 16 to 17", "t": "CMU Heinz DC Colloquium, \u201cWho Governs the Future?\u201d", "p": "Washington, D.C."}, {"s": "2026-10-09", "e": "2026-10-09", "l": "Oct 9", "t": "Inauguration of Eduardo M. Pe\u00f1alver as Georgetown University\u2019s 49th President", "p": "Georgetown University, Washington, D.C."}, {"s": "2026-09-11", "e": "2026-09-11", "l": "Sep 11", "t": "Miracle of Mind meditation session for Heinz DC", "p": "CMU Heinz College, Washington, D.C."}, {"s": "2026-08-07", "e": "2026-08-09", "l": "Aug 7 to 9", "t": "IEEE Young Professionals Summit", "p": "Boston University, Boston, Massachusetts"}, {"s": "2026-03-17", "e": "2026-03-18", "l": "Mar 17 to 18", "t": "IEEE-USA Congressional Visits Day", "p": "Washington, D.C."}, {"s": "2026-02-14", "e": "2026-02-15", "l": "Feb 14 to 15", "t": "India Conference at Harvard", "p": "Harvard Business School and Harvard Kennedy School, Boston, Massachusetts"}, {"s": "2026-01-01", "e": "2026-01-31", "l": "January", "t": "IEEE Rising Stars Conference", "p": "Las Vegas, Nevada"}];
+const EV=[{"s": "2027-02-27", "e": "2027-02-28", "l": "Feb 27 to 28", "t": "India Conference at Harvard", "p": "Boston, Massachusetts", "c": "att"}, {"s": "2026-12-15", "e": "2027-01-17", "l": "Dec 15, 2026 to Jan 17, 2027", "t": "Volunteering at the Isha Institute of Inner-sciences (III)", "p": "McMinnville, Tennessee", "c": "srv"}, {"s": "2026-12-02", "e": "2026-12-02", "l": "Dec 2", "t": "Annalena Baerbock on the future of the UN", "p": "Georgetown University, Washington, D.C.", "c": "att"}, {"s": "2026-11-30", "e": "2026-11-30", "l": "Nov 30", "t": "Second year student panel, PPM Seminar", "p": "CMU Heinz College (on Zoom from Washington, D.C.)", "c": "spk"}, {"s": "2026-11-19", "e": "2026-11-21", "l": "Nov 19 to 21", "t": "GRiSTS 2026, the Graduate Research in STS conference", "p": "Harvard Kennedy School, Cambridge, Massachusetts", "c": "att"}, {"s": "2026-11-09", "e": "2026-11-09", "l": "Nov 9", "t": "Tool or Tyrant: Can AI be Controlled?", "p": "Washington, D.C.", "c": "att"}, {"s": "2026-11-05", "e": "2026-11-08", "l": "Nov 5 to 8", "t": "IEEE-HKN Student Leadership Conference", "p": "Grapevine, Texas", "c": "srv"}, {"s": "2026-10-21", "e": "2026-10-21", "l": "Oct 21", "t": "Unlocking S&T Insights, a CSET event", "p": "Georgetown McCourt School of Public Policy, Washington, D.C.", "c": "srv"}, {"s": "2026-10-16", "e": "2026-10-17", "l": "Oct 16 to 17", "t": "CMU Heinz DC Colloquium, \u201cWho Governs the Future?\u201d", "p": "Washington, D.C.", "c": "spk"}, {"s": "2026-10-09", "e": "2026-10-09", "l": "Oct 9", "t": "Inauguration of Eduardo M. Pe\u00f1alver as Georgetown University\u2019s 49th President", "p": "Georgetown University, Washington, D.C.", "c": "att"}, {"s": "2026-09-11", "e": "2026-09-11", "l": "Sep 11", "t": "Miracle of Mind meditation session for Heinz DC", "p": "CMU Heinz College, Washington, D.C.", "c": "spk"}, {"s": "2026-08-07", "e": "2026-08-09", "l": "Aug 7 to 9", "t": "IEEE Young Professionals Summit", "p": "Boston University, Boston, Massachusetts", "c": "spk"}, {"s": "2026-03-17", "e": "2026-03-18", "l": "Mar 17 to 18", "t": "IEEE-USA Congressional Visits Day", "p": "Washington, D.C.", "c": "srv"}, {"s": "2026-02-14", "e": "2026-02-15", "l": "Feb 14 to 15", "t": "India Conference at Harvard", "p": "Harvard Business School and Harvard Kennedy School, Boston, Massachusetts", "c": "att"}, {"s": "2026-01-01", "e": "2026-01-31", "l": "January", "t": "IEEE Rising Stars Conference", "p": "Las Vegas, Nevada", "c": "att"}];
 const today=new Date();const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const t=iso(today);
 const state=(s,e)=>t<s?'up':(t>e?'past':'now');
@@ -193,11 +203,11 @@ const M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'
 const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const years=[...new Set(EV.flatMap(e=>[+e.s.slice(0,4),+e.e.slice(0,4)]))].sort((a,b)=>b-a);
 const grid=document.getElementById('grid');
-grid.innerHTML=years.map(y=>'<div class="gy"><h2>'+y+'</h2><div class="months">'+M.map((m,i)=>{
+document.getElementById('gridin').innerHTML=years.map(y=>'<div class="gy"><h2>'+y+'</h2><div class="months">'+M.map((m,i)=>{
   const key=y+'-'+String(i+1).padStart(2,'0');
   const evs=EV.filter(e=>e.s.slice(0,7)<=key&&e.e.slice(0,7)>=key).sort((a,b)=>a.s<b.s?-1:1);
   const cur=key===t.slice(0,7)?' cur':'';
-  return '<div class="mo'+(evs.length?' has':'')+cur+'"><b>'+m+'</b>'+evs.map(e=>'<span class="ev '+state(e.s,e.e)+'" title="'+esc(e.l+' · '+e.p)+'">'+esc(e.t)+'<small>'+esc(e.l)+'</small></span>').join('')+'</div>';
+  return '<div class="mo'+(evs.length?' has':'')+cur+'"><b>'+m+'</b>'+evs.map(e=>'<span class="ev '+e.c+' '+state(e.s,e.e)+'" title="'+esc(e.l+' · '+e.p)+'">'+esc(e.t)+'<small>'+esc(e.l)+(label[state(e.s,e.e)]?' · '+label[state(e.s,e.e)]:'')+'</small></span>').join('')+'</div>';
 }).join('')+'</div></div>').join('');
 const bl=document.getElementById('v-list'),bg=document.getElementById('v-grid'),L=document.getElementById('list');
 function show(g){L.hidden=g;grid.hidden=!g;bl.classList.toggle('on',!g);bg.classList.toggle('on',g);bl.setAttribute('aria-selected',!g);bg.setAttribute('aria-selected',g);}
