@@ -203,7 +203,10 @@ const M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'
 const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const years=[...new Set(EV.flatMap(e=>[+e.s.slice(0,4),+e.e.slice(0,4)]))].sort((a,b)=>b-a);
 const grid=document.getElementById('grid');
-document.getElementById('gridin').innerHTML=years.map(y=>'<div class="gy"><h2>'+y+'</h2><div class="months">'+M.map((m,i)=>{
+const cy=today.getFullYear(),cm=today.getMonth()+1;
+// newest month first; a past year shows all 12, the current and later years only up to the latest month with an event (or this month)
+const lastMonth=y=>{if(y<cy)return 12;let m=y===cy?cm:1;EV.forEach(e=>{if(+e.s.slice(0,4)<=y&&+e.e.slice(0,4)>=y){const em=+e.e.slice(0,4)>y?12:+e.e.slice(5,7);if(em>m)m=em;}});return m;};
+document.getElementById('gridin').innerHTML=years.map(y=>'<div class="gy"><h2>'+y+'</h2><div class="months">'+M.map((m,i)=>[m,i]).slice(0,lastMonth(y)).reverse().map(([m,i])=>{
   const key=y+'-'+String(i+1).padStart(2,'0');
   const evs=EV.filter(e=>e.s.slice(0,7)<=key&&e.e.slice(0,7)>=key).sort((a,b)=>a.s<b.s?-1:1);
   const cur=key===t.slice(0,7)?' cur':'';
